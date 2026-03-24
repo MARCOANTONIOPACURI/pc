@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pensamiento Computacional</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --card: #16161f;
+    --border: #2a2a3a;
+    --accent1: #00ffb3;
+    --accent2: #ff3d6b;
+    --accent3: #6c63ff;
+    --accent4: #ffd166;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --font-head: 'Syne', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--accent1);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: background 0.2s;
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--accent1);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: all 0.12s ease;
+    opacity: 0.5;
+  }
+
+  /* Noise overlay */
+  body::before {
+    content:'';
+    position:fixed;
+    inset:0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events:none;
+    z-index:9997;
+    opacity:0.4;
+  }
+
+  /* ===== HERO ===== */
+  #hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    padding: 2rem;
+  }
+
+  .grid-bg {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    opacity: 0.35;
+    animation: gridMove 20s linear infinite;
+  }
+  @keyframes gridMove {
+    0%{background-position:0 0}
+    100%{background-position:60px 60px}
+  }
+
+  .hero-tag {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.25em;
+    color: var(--accent1);
+    border: 1px solid var(--accent1);
+    padding: 0.3rem 1rem;
+    border-radius: 2px;
+    margin-bottom: 1.5rem;
+    position: relative; z-index:1;
+    animation: fadeUp 0.8s ease both;
+  }
+  .hero-title {
+    font-family: var(--font-head);
+    font-size: clamp(2.8rem, 8vw, 7rem);
+    font-weight: 800;
+    line-height: 1;
+    position: relative; z-index: 1;
+    animation: fadeUp 0.8s 0.15s ease both;
+  }
+  .hero-title .line2 {
+    color: var(--accent1);
+    display: block;
+  }
+  .hero-sub {
+    margin-top: 1.5rem;
+    font-size: 0.95rem;
+    color: var(--muted);
+    max-width: 500px;
+    line-height: 1.8;
+    position: relative; z-index: 1;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+  .scroll-hint {
+    position: absolute; bottom: 2.5rem;
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    color: var(--muted); font-size: 0.7rem; letter-spacing:0.15em;
+    animation: fadeUp 1s 0.6s ease both;
+    z-index:1;
+  }
+  .scroll-arrow {
+    width:1px; height:40px;
+    background: linear-gradient(to bottom, var(--muted), transparent);
+    animation: scrollLine 1.6s ease infinite;
+  }
+  @keyframes scrollLine {
+    0%{transform:scaleY(0);transform-origin:top}
+    50%{transform:scaleY(1);transform-origin:top}
+    51%{transform:scaleY(1);transform-origin:bottom}
+    100%{transform:scaleY(0);transform-origin:bottom}
+  }
+
+  /* ===== SECTIONS ===== */
+  section {
+    padding: 6rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .sec-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    color: var(--accent3);
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+  }
+  .sec-title {
+    font-family: var(--font-head);
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 800;
+    margin-bottom: 1rem;
+  }
+  .sec-desc {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.9;
+    max-width: 620px;
+    margin-bottom: 3rem;
+  }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(28px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  /* ===== PILLARS (4 cards) ===== */
+  .pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5px;
+    background: var(--border);
+    border: 1.5px solid var(--border);
+  }
+
+  .pillar-card {
+    background: var(--card);
+    padding: 2rem 1.8rem;
+    cursor: pointer;
+    transition: background 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .pillar-card:hover { background: var(--surface); }
+  .pillar-card::after {
+    content:'';
+    position:absolute; bottom:0; left:0; right:0;
+    height:3px;
+    background: var(--color);
+    transform:scaleX(0); transform-origin:left;
+    transition:transform 0.3s ease;
+  }
+  .pillar-card:hover::after { transform:scaleX(1); }
+  .pillar-card.active { background: var(--surface); }
+  .pillar-card.active::after { transform:scaleX(1); }
+
+  .pillar-icon {
+    font-size: 2.2rem;
+    margin-bottom: 1.2rem;
+    display: block;
+  }
+  .pillar-num {
+    font-size: 0.65rem;
+    letter-spacing:0.2em;
+    color: var(--color);
+    margin-bottom: 0.5rem;
+  }
+  .pillar-name {
+    font-family: var(--font-head);
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 0.8rem;
+  }
+  .pillar-brief {
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* Pillar detail panel */
+  #pillar-detail {
+    margin-top: 1.5px;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    padding: 2.5rem;
+    display: none;
+    animation: fadeUp 0.3s ease;
+  }
+  #pillar-detail.visible { display: block; }
+  .detail-header {
+    display:flex; align-items:center; gap:1rem;
+    margin-bottom:1.5rem;
+  }
+  .detail-dot {
+    width:10px; height:10px;
+    border-radius:50%;
+    background: var(--detail-color);
+    flex-shrink:0;
+  }
+  .detail-title {
+    font-family:var(--font-head);
+    font-size:1.5rem;
+    font-weight:700;
+  }
+  .detail-body {
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height:1.9;
+    margin-bottom:1.5rem;
+  }
+  .detail-example {
+    background: var(--bg);
+    border-left: 3px solid var(--detail-color);
+    padding: 1.2rem 1.5rem;
+    font-size: 0.82rem;
+    line-height:1.8;
+  }
+  .detail-example strong {
+    color: var(--text);
+    display:block;
+    margin-bottom:0.4rem;
+    font-family:var(--font-head);
+    font-size:0.9rem;
+  }
+
+  /* ===== SIMULATION ===== */
+  #simulation { background: var(--surface); border-radius: 0; }
+  #sim-wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 6rem 2rem;
+  }
+  .sim-tabs {
+    display: flex; gap: 0;
+    border: 1.5px solid var(--border);
+    margin-bottom: 0;
+    overflow-x: auto;
+  }
+  .sim-tab {
+    padding: 0.9rem 1.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    background: transparent;
+    border: none;
+    border-right: 1px solid var(--border);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space:nowrap;
+  }
+  .sim-tab:last-child { border-right: none; }
+  .sim-tab.active {
+    background: var(--card);
+    color: var(--accent1);
+  }
+  .sim-panel {
+    display: none;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-top: none;
+    padding: 2.5rem;
+    animation: fadeUp 0.3s ease;
+  }
+  .sim-panel.active { display: flex; flex-direction: column; gap: 1.5rem; }
+
+  /* Step-by-step sim */
+  .steps-row {
+    display: flex; gap: 0; flex-wrap: wrap;
+  }
+  .step-box {
+    flex:1; min-width:120px;
+    padding: 1.2rem 1rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-right: none;
+    text-align:center;
+    transition: all 0.3s;
+    position:relative;
+  }
+  .step-box:last-child { border-right: 1px solid var(--border); }
+  .step-box.lit {
+    background: rgba(0,255,179,0.07);
+    border-color: var(--accent1);
+  }
+  .step-box.lit .step-num { color: var(--accent1); }
+  .step-num { font-size:0.65rem; color:var(--muted); letter-spacing:0.15em; margin-bottom:0.5rem; }
+  .step-label { font-family:var(--font-head); font-size:0.9rem; font-weight:700; }
+  .step-arrow {
+    position:absolute; right:-10px; top:50%; transform:translateY(-50%);
+    color: var(--muted); font-size:1.2rem; z-index:2;
+  }
+
+  .sim-output {
+    background: var(--bg);
+    padding: 1.5rem;
+    font-size: 0.82rem;
+    line-height: 1.8;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    min-height: 100px;
+  }
+  .sim-output .highlight { color: var(--accent1); }
+  .sim-output .err { color: var(--accent2); }
+  .sim-output .warn { color: var(--accent4); }
+
+  .sim-btn {
+    align-self:flex-start;
+    background: transparent;
+    border: 1.5px solid var(--accent1);
+    color: var(--accent1);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    padding: 0.7rem 1.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .sim-btn:hover { background: var(--accent1); color: var(--bg); }
+  .sim-btn:disabled { opacity:0.35; cursor:default; }
+
+  /* Flowchart */
+  .flowchart {
+    display:flex; flex-direction:column; align-items:center; gap:0;
+    font-size:0.78rem;
+  }
+  .fc-node {
+    padding: 0.8rem 2rem;
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    text-align:center;
+    transition: all 0.3s;
+    width: 220px;
+  }
+  .fc-node.diamond {
+    transform: rotate(0deg);
+    background: var(--bg);
+    border-color: var(--accent4);
+    color: var(--accent4);
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    width: 180px; height:70px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .fc-node.active-node { background: rgba(0,255,179,0.1); border-color:var(--accent1); color:var(--accent1); }
+  .fc-arrow { color:var(--muted); font-size:1.4rem; line-height:1; padding:0.2rem 0; }
+  .fc-row { display:flex; align-items:center; gap:1rem; }
+  .fc-label { font-size:0.65rem; color:var(--muted); }
+
+  /* Sorting demo */
+  .sort-bars {
+    display:flex; align-items:flex-end; gap:6px; height:140px;
+  }
+  .bar {
+    flex:1; background: var(--accent3);
+    transition: all 0.4s ease;
+    border-radius:2px 2px 0 0;
+    position:relative;
+    min-width:18px;
+  }
+  .bar.comparing { background: var(--accent4); }
+  .bar.sorted { background: var(--accent1); }
+  .bar-label {
+    position:absolute; bottom:-22px; left:50%; transform:translateX(-50%);
+    font-size:0.65rem; color:var(--muted);
+  }
+
+  /* ===== REAL LIFE ===== */
+  .life-grid {
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5px;
+    background: var(--border);
+  }
+  .life-card {
+    background: var(--card);
+    padding: 2rem;
+    border-left: 3px solid var(--color);
+    transition: transform 0.2s;
+  }
+  .life-card:hover { transform: translateY(-3px); background: var(--surface); }
+  .life-emoji { font-size:2rem; margin-bottom:1rem; display:block; }
+  .life-title { font-family:var(--font-head); font-size:1.1rem; font-weight:700; margin-bottom:0.8rem; }
+  .life-text { font-size:0.8rem; color:var(--muted); line-height:1.8; }
+
+  /* ===== QUIZ ===== */
+  .quiz-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    padding: 2.5rem;
+  }
+  .quiz-q {
+    font-family:var(--font-head);
+    font-size:1.2rem;
+    font-weight:700;
+    margin-bottom:1.5rem;
+    line-height:1.5;
+  }
+  .quiz-opts {
+    display:flex; flex-direction:column; gap:0.8rem;
+    margin-bottom:1.5rem;
+  }
+  .quiz-opt {
+    padding:0.9rem 1.3rem;
+    background:var(--bg);
+    border:1.5px solid var(--border);
+    font-family:var(--font-mono);
+    font-size:0.8rem;
+    cursor:pointer;
+    text-align:left;
+    color:var(--text);
+    transition: all 0.2s;
+  }
+  .quiz-opt:hover { border-color:var(--accent3); color:var(--accent3); }
+  .quiz-opt.correct { border-color:var(--accent1); background:rgba(0,255,179,0.08); color:var(--accent1); }
+  .quiz-opt.wrong   { border-color:var(--accent2); background:rgba(255,61,107,0.08);  color:var(--accent2); }
+  .quiz-feedback { font-size:0.82rem; color:var(--muted); line-height:1.8; min-height:2rem; }
+  .quiz-score {
+    font-family:var(--font-head);
+    font-size:0.85rem;
+    color:var(--muted);
+    margin-bottom:1rem;
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    border-top:1px solid var(--border);
+    text-align:center;
+    padding:2.5rem;
+    font-size:0.72rem;
+    color:var(--muted);
+    letter-spacing:0.1em;
+  }
+
+  /* Separator line */
+  .divider { width:100%; height:1px; background:var(--border); }
+
+  /* Reveal animation */
+  .reveal { opacity:0; transform:translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.in { opacity:1; transform:translateY(0); }
+
+  /* Glow blobs */
+  .blob {
+    position:absolute;
+    border-radius:50%;
+    filter:blur(80px);
+    opacity:0.12;
+    pointer-events:none;
+  }
+  .blob1 { width:500px;height:500px; background:var(--accent1); top:-100px; left:-100px; }
+  .blob2 { width:400px;height:400px; background:var(--accent3); bottom:-50px; right:-80px; }
+
+  /* ===== RESPONSIVE ===== */
+
+  /* Tablet: 768px */
+  @media(max-width:768px){
+    body { cursor: auto; }
+    .cursor, .cursor-ring { display: none; }
+
+    #hero { padding: 2rem 1.2rem; }
+    .hero-tag { font-size: 0.65rem; letter-spacing: 0.15em; padding: 0.3rem 0.8rem; }
+    .hero-sub { font-size: 0.85rem; }
+
+    section { padding: 4rem 1.2rem; }
+    #sim-wrap { padding: 4rem 1.2rem; }
+
+    .pillars-grid { grid-template-columns: 1fr 1fr; }
+
+    #pillar-detail { padding: 1.5rem; }
+    .detail-title { font-size: 1.2rem; }
+
+    .sim-panel { padding: 1.5rem; }
+    .sim-tab { padding: 0.75rem 1rem; font-size: 0.7rem; letter-spacing: 0.08em; }
+
+    .fc-node { width: 180px; font-size: 0.72rem; }
+    .fc-node.diamond { width: 150px; }
+
+    /* flowchart layout: stack vertically on tablet */
+    #tab-flujo > div { flex-direction: column; }
+
+    .life-grid { grid-template-columns: 1fr 1fr; }
+
+    .sort-bars { gap: 4px; }
+    .bar-label { font-size: 0.55rem; }
+  }
+
+  /* Mobile: 480px */
+  @media(max-width:480px){
+    body { cursor: auto; }
+    .cursor, .cursor-ring { display: none; }
+
+    #hero { padding: 2rem 1rem; min-height: 100svh; }
+    .hero-tag { font-size: 0.6rem; letter-spacing: 0.1em; }
+    .hero-title { font-size: clamp(2.2rem, 12vw, 3rem); }
+    .hero-sub { font-size: 0.8rem; margin-top: 1rem; }
+    .blob1, .blob2 { width: 260px; height: 260px; }
+
+    section { padding: 3rem 1rem; }
+    #sim-wrap { padding: 3rem 1rem; }
+
+    .sec-title { font-size: clamp(1.5rem, 7vw, 2rem); }
+    .sec-desc { font-size: 0.82rem; margin-bottom: 2rem; }
+
+    /* Pillars: single column on small phones */
+    .pillars-grid { grid-template-columns: 1fr; }
+    .pillar-card { padding: 1.5rem 1.2rem; }
+
+    #pillar-detail { padding: 1.2rem; }
+    .detail-body { font-size: 0.8rem; }
+    .detail-example { font-size: 0.78rem; padding: 1rem; }
+
+    /* Tabs: scrollable row */
+    .sim-tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .sim-tab { padding: 0.7rem 0.9rem; font-size: 0.65rem; flex-shrink: 0; }
+    .sim-panel { padding: 1.2rem; gap: 1rem; }
+
+    /* Steps: vertical stack */
+    .steps-row { flex-direction: column; }
+    .step-box {
+      border-right: 1px solid var(--border) !important;
+      border-bottom: none;
+      display: flex; align-items: center; gap: 1rem;
+      text-align: left; padding: 0.9rem 1rem;
+    }
+    .step-box:last-child { border-bottom: 1px solid var(--border); }
+    .step-num { margin-bottom: 0; white-space: nowrap; }
+    .step-arrow { display: none; }
+
+    .sim-output { font-size: 0.75rem; padding: 1rem; }
+    .sim-btn { padding: 0.6rem 1.3rem; font-size: 0.7rem; }
+
+    /* Flowchart: compact */
+    #tab-flujo > div { flex-direction: column; gap: 1.2rem; }
+    .flowchart { font-size: 0.7rem; }
+    .fc-node { width: 160px; padding: 0.6rem 1rem; font-size: 0.7rem; }
+    .fc-node.diamond { width: 130px; height: 60px; font-size: 0.65rem; }
+    .fc-row { gap: 0.5rem; }
+    .fc-node[style*="width:150px"] { width: 120px !important; font-size: 0.68rem; }
+
+    /* Sort bars */
+    .sort-bars { height: 100px; gap: 3px; }
+    .bar { min-width: 12px; }
+    .bar-label { font-size: 0.5rem; bottom: -18px; }
+
+    /* Life cards: single column */
+    .life-grid { grid-template-columns: 1fr; }
+    .life-card { padding: 1.5rem; }
+
+    /* Quiz */
+    .quiz-card { padding: 1.5rem; }
+    .quiz-q { font-size: 1rem; }
+    .quiz-opt { font-size: 0.75rem; padding: 0.75rem 1rem; }
+
+    footer { font-size: 0.65rem; padding: 2rem 1rem; }
+  }
+
+  /* Very small: 360px */
+  @media(max-width:360px){
+    .hero-title { font-size: 2rem; }
+    .pillars-grid { grid-template-columns: 1fr; }
+    .fc-node { width: 140px; }
+    .fc-node.diamond { width: 110px; height: 55px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="curRing"></div>
+
+<!-- ===== HERO ===== -->
+<section id="hero">
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+  <div class="grid-bg"></div>
+  <div class="hero-tag">📡 Ciencias de la Computación · Educación Interactiva</div>
+  <h1 class="hero-title">
+    PENSAMIENTO<br>
+    <span class="line2">COMPUTACIONAL</span>
+  </h1>
+  <p class="hero-sub">Cómo una computadora "piensa" — los cuatro pilares que transforman problemas complejos en soluciones elegantes.</p>
+  <div class="scroll-hint">
+    <span>EXPLORAR</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== LOS 4 PILARES ===== -->
+<section>
+  <p class="sec-label reveal">// los fundamentos</p>
+  <h2 class="sec-title reveal">Los 4 Pilares del<br>Pensamiento Computacional</h2>
+  <p class="sec-desc reveal">Así como una computadora resuelve problemas siguiendo pasos precisos, el pensamiento computacional nos da herramientas mentales poderosas. Haz clic en cada pilar para explorar.</p>
+
+  <div class="pillars-grid reveal">
+    <div class="pillar-card" style="--color:var(--accent1)" data-pillar="decomp" onclick="showPillar(this,'decomp')">
+      <span class="pillar-icon">⚙️</span>
+      <div class="pillar-num">01 / PILAR</div>
+      <div class="pillar-name">Descomposición</div>
+      <div class="pillar-brief">Dividir un problema grande en partes más pequeñas y manejables.</div>
+    </div>
+    <div class="pillar-card" style="--color:var(--accent2)" data-pillar="pattern" onclick="showPillar(this,'pattern')">
+      <span class="pillar-icon">🔍</span>
+      <div class="pillar-num">02 / PILAR</div>
+      <div class="pillar-name">Reconoc. de Patrones</div>
+      <div class="pillar-brief">Identificar similitudes, tendencias y regularidades en los datos.</div>
+    </div>
+    <div class="pillar-card" style="--color:var(--accent3)" data-pillar="abstract" onclick="showPillar(this,'abstract')">
+      <span class="pillar-icon">🧠</span>
+      <div class="pillar-num">03 / PILAR</div>
+      <div class="pillar-name">Abstracción</div>
+      <div class="pillar-brief">Enfocarse en lo esencial e ignorar los detalles irrelevantes.</div>
+    </div>
+    <div class="pillar-card" style="--color:var(--accent4)" data-pillar="algo" onclick="showPillar(this,'algo')">
+      <span class="pillar-icon">📋</span>
+      <div class="pillar-num">04 / PILAR</div>
+      <div class="pillar-name">Algoritmos</div>
+      <div class="pillar-brief">Crear instrucciones paso a paso para resolver el problema.</div>
+    </div>
+  </div>
+
+  <div id="pillar-detail"></div>
+</section>
+
+<!-- ===== SIMULACIONES ===== -->
+<section id="simulation" style="background:var(--surface);padding:0;">
+<div id="sim-wrap">
+  <p class="sec-label reveal">// simulaciones interactivas</p>
+  <h2 class="sec-title reveal">Vélo en Acción</h2>
+  <p class="sec-desc reveal">Experimenta cómo una computadora aplica el pensamiento computacional en tiempo real.</p>
+
+  <div class="sim-tabs reveal">
+    <button class="sim-tab active" onclick="switchTab('proceso')">Proceso Computacional</button>
+    <button class="sim-tab" onclick="switchTab('flujo')">Diagrama de Flujo</button>
+    <button class="sim-tab" onclick="switchTab('orden')">Ordenar Datos</button>
+  </div>
+
+  <!-- Tab: Proceso -->
+  <div class="sim-panel active" id="tab-proceso">
+    <p style="font-size:0.82rem;color:var(--muted);">Así procesa una computadora una instrucción, paso a paso:</p>
+    <div class="steps-row">
+      <div class="step-box" id="s1"><div class="step-num">PASO 01</div><div class="step-label">Entrada</div><div class="step-arrow">›</div></div>
+      <div class="step-box" id="s2"><div class="step-num">PASO 02</div><div class="step-label">Decodificar</div><div class="step-arrow">›</div></div>
+      <div class="step-box" id="s3"><div class="step-num">PASO 03</div><div class="step-label">Procesar</div><div class="step-arrow">›</div></div>
+      <div class="step-box" id="s4"><div class="step-num">PASO 04</div><div class="step-label">Memoria</div><div class="step-arrow">›</div></div>
+      <div class="step-box" id="s5"><div class="step-num">PASO 05</div><div class="step-label">Salida</div></div>
+    </div>
+    <div class="sim-output" id="proc-output">
+      <span class="highlight">// Presiona EJECUTAR para simular el ciclo de instrucción</span>
+    </div>
+    <button class="sim-btn" onclick="runProcess()" id="runBtn">▶ EJECUTAR</button>
+  </div>
+
+  <!-- Tab: Flowchart -->
+  <div class="sim-panel" id="tab-flujo">
+    <p style="font-size:0.82rem;color:var(--muted);">Ejemplo: algoritmo para revisar si un número es par o impar.</p>
+    <div style="display:flex;gap:2rem;flex-wrap:wrap;align-items:flex-start;">
+      <div class="flowchart" id="flowchart">
+        <div class="fc-node" id="fc0" style="border-color:var(--accent3);color:var(--accent3);">🟢 INICIO</div>
+        <div class="fc-arrow">↓</div>
+        <div class="fc-node" id="fc1">Ingresar número N</div>
+        <div class="fc-arrow">↓</div>
+        <div class="fc-node diamond" id="fc2">N % 2 = 0?</div>
+        <div class="fc-row">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:0.2rem;margin-top:-1rem;">
+            <span class="fc-arrow" style="transform:rotate(90deg);display:block">→</span>
+            <span class="fc-label">NO</span>
+            <div class="fc-node" id="fc3" style="width:150px;font-size:0.75rem;">Imprimir "IMPAR"</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:0.2rem;">
+            <span class="fc-arrow">↓</span>
+            <span class="fc-label">SÍ</span>
+            <div class="fc-node" id="fc4" style="width:150px;font-size:0.75rem;">Imprimir "PAR"</div>
+          </div>
+        </div>
+        <div class="fc-arrow" style="margin-top:0.5rem;">↓</div>
+        <div class="fc-node" id="fc5" style="border-color:var(--accent2);color:var(--accent2);">🔴 FIN</div>
+      </div>
+      <div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:1rem;">
+        <div>
+          <label style="font-size:0.75rem;color:var(--muted);display:block;margin-bottom:0.5rem;">Ingresa un número:</label>
+          <input id="fcInput" type="number" value="7" style="background:var(--bg);border:1.5px solid var(--border);color:var(--text);font-family:var(--font-mono);font-size:0.9rem;padding:0.6rem 1rem;width:100%;outline:none;">
+        </div>
+        <button class="sim-btn" onclick="runFlowchart()">▶ TRAZAR</button>
+        <div class="sim-output" id="fc-output" style="min-height:80px;">
+          <span class="highlight">// Resultado aquí</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: Sorting -->
+  <div class="sim-panel" id="tab-orden">
+    <p style="font-size:0.82rem;color:var(--muted);">Visualización del algoritmo <strong style="color:var(--text)">Bubble Sort</strong> — la computadora compara e intercambia valores adyacentes repetidamente.</p>
+    <div class="sort-bars" id="sortBars"></div>
+    <div style="height:28px;"></div>
+    <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center;">
+      <button class="sim-btn" onclick="startSort()" id="sortBtn">▶ ORDENAR</button>
+      <button class="sim-btn" onclick="resetSort()" style="border-color:var(--muted);color:var(--muted);">↺ RESET</button>
+      <span id="sort-status" style="font-size:0.75rem;color:var(--muted);">// listo</span>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ===== VIDA REAL ===== -->
+<section>
+  <p class="sec-label reveal">// aplicaciones</p>
+  <h2 class="sec-title reveal">En la Vida Real</h2>
+  <p class="sec-desc reveal">El pensamiento computacional no es solo para programar — está en todas partes.</p>
+  <div class="life-grid reveal">
+    <div class="life-card" style="--color:var(--accent1)">
+      <span class="life-emoji">🍳</span>
+      <div class="life-title">Receta de cocina</div>
+      <div class="life-text">Una receta <em>es</em> un algoritmo: pasos ordenados, condiciones ("si la masa está seca, agrega agua"), y un resultado esperado.</div>
+    </div>
+    <div class="life-card" style="--color:var(--accent2)">
+      <span class="life-emoji">📍</span>
+      <div class="life-title">GPS y navegación</div>
+      <div class="life-text">El GPS descompone el viaje en segmentos, reconoce patrones de tráfico y aplica el algoritmo de Dijkstra para hallar la ruta más corta.</div>
+    </div>
+    <div class="life-card" style="--color:var(--accent3)">
+      <span class="life-emoji">🎵</span>
+      <div class="life-title">Recomendaciones de música</div>
+      <div class="life-text">Spotify abstrae tus gustos en vectores numéricos y reconoce patrones entre millones de usuarios para sugerirte canciones.</div>
+    </div>
+    <div class="life-card" style="--color:var(--accent4)">
+      <span class="life-emoji">🏥</span>
+      <div class="life-title">Diagnóstico médico</div>
+      <div class="life-text">Los médicos descomponen síntomas, reconocen patrones de enfermedades conocidas y aplican protocolos (algoritmos) para diagnosticar.</div>
+    </div>
+    <div class="life-card" style="--color:var(--accent1)">
+      <span class="life-emoji">📦</span>
+      <div class="life-title">Logística y envíos</div>
+      <div class="life-text">Amazon organiza millones de paquetes usando descomposición de rutas, patrones de demanda y algoritmos de optimización.</div>
+    </div>
+    <div class="life-card" style="--color:var(--accent2)">
+      <span class="life-emoji">🎮</span>
+      <div class="life-title">Videojuegos</div>
+      <div class="life-text">La IA de los enemigos usa árboles de decisión (algoritmos), reconoce tus patrones de juego y abstrae el mundo en datos manejables.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== QUIZ ===== -->
+<section>
+  <p class="sec-label reveal">// pon a prueba tu conocimiento</p>
+  <h2 class="sec-title reveal">Mini Quiz</h2>
+  <p class="sec-desc reveal">¿Cuánto has aprendido? Responde estas preguntas sobre pensamiento computacional.</p>
+  <div class="quiz-card reveal">
+    <div class="quiz-score" id="quiz-score">Pregunta 1 de 4</div>
+    <div class="quiz-q" id="quiz-q"></div>
+    <div class="quiz-opts" id="quiz-opts"></div>
+    <div class="quiz-feedback" id="quiz-fb"></div>
+    <button class="sim-btn" onclick="nextQ()" id="next-q-btn" style="display:none;margin-top:1rem;">SIGUIENTE →</button>
+  </div>
+</section>
+
+<footer>
+  © 2024 · PENSAMIENTO COMPUTACIONAL · Hecho con lógica, loops y mucho café ☕
+</footer>
+
+<script>
+// Cursor
+const cur=document.getElementById('cur'),ring=document.getElementById('curRing');
+document.addEventListener('mousemove',e=>{
+  cur.style.left=e.clientX+'px'; cur.style.top=e.clientY+'px';
+  ring.style.left=e.clientX+'px'; ring.style.top=e.clientY+'px';
+});
+
+// Reveal on scroll
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in'); });
+},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+// ===== PILLARS =====
+const pillarData = {
+  decomp: {
+    color:'var(--accent1)',
+    title:'Descomposición',
+    body:'La descomposición consiste en dividir un problema complejo en subproblemas más pequeños y manejables. Una computadora no resuelve "ordenar 1 millón de números" de golpe — lo divide en comparaciones individuales, una por una.',
+    example:'<strong>🖥️ Ejemplo en la computadora:</strong>Para cargar una página web, el navegador descompone la tarea en: (1) resolver DNS, (2) establecer conexión TCP, (3) descargar HTML, (4) parsear CSS, (5) ejecutar JavaScript, (6) renderizar pixeles. Cada paso es independiente y manejable.'
+  },
+  pattern: {
+    color:'var(--accent2)',
+    title:'Reconocimiento de Patrones',
+    body:'El reconocimiento de patrones permite identificar similitudes, tendencias y regularidades. Las computadoras son extraordinariamente buenas en esto: pueden comparar millones de muestras para detectar patrones que los humanos nunca notaríamos.',
+    example:'<strong>🖥️ Ejemplo en la computadora:</strong>El filtro de spam de tu correo analiza miles de correos etiquetados como "spam" y detecta patrones: palabras frecuentes ("¡GRATIS!", "URGENTE"), horarios de envío, dominios sospechosos. Cuando llega un correo nuevo, lo compara con esos patrones.'
+  },
+  abstract: {
+    color:'var(--accent3)',
+    title:'Abstracción',
+    body:'La abstracción significa enfocarse solo en la información relevante e ignorar los detalles que no importan para resolver el problema. Es crear un modelo simplificado de la realidad que capture lo esencial.',
+    example:'<strong>🖥️ Ejemplo en la computadora:</strong>Para Google Maps, una ciudad no es edificios, personas ni árboles — es un grafo de nodos (intersecciones) y aristas (calles) con pesos (distancias/tiempo). Todo lo demás se abstrae. Esa simplificación hace posible calcular rutas en milisegundos.'
+  },
+  algo: {
+    color:'var(--accent4)',
+    title:'Algoritmos',
+    body:'Un algoritmo es una secuencia finita y ordenada de instrucciones sin ambigüedad para resolver un problema. Debe tener un inicio, pasos claros y un fin. Las computadoras solo ejecutan lo que se les dice exactamente — no asumen ni improvisan.',
+    example:'<strong>🖥️ Ejemplo en la computadora:</strong>Buscar un contacto en tu teléfono usa búsqueda binaria: (1) ir al medio de la lista, (2) si es el nombre buscado → fin, (3) si es mayor alfabéticamente → buscar en mitad inferior, (4) si es menor → buscar en mitad superior, (5) repetir. Encuentra entre 1 millón de contactos en solo 20 comparaciones.'
+  }
+};
+
+let activePillar=null;
+function showPillar(el,key){
+  document.querySelectorAll('.pillar-card').forEach(c=>c.classList.remove('active'));
+  const detail=document.getElementById('pillar-detail');
+  if(activePillar===key){
+    detail.classList.remove('visible');
+    activePillar=null; return;
+  }
+  el.classList.add('active');
+  activePillar=key;
+  const d=pillarData[key];
+  detail.style.setProperty('--detail-color',d.color);
+  detail.innerHTML=`
+    <div class="detail-header">
+      <div class="detail-dot"></div>
+      <div class="detail-title">${d.title}</div>
+    </div>
+    <div class="detail-body">${d.body}</div>
+    <div class="detail-example">${d.example}</div>
+  `;
+  detail.classList.add('visible');
+  detail.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ===== TABS =====
+function switchTab(name){
+  document.querySelectorAll('.sim-tab').forEach((t,i)=>{
+    const tabs=['proceso','flujo','orden'];
+    t.classList.toggle('active',tabs[i]===name);
+  });
+  document.querySelectorAll('.sim-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+// ===== PROCESS SIM =====
+const procSteps=[
+  {id:'s1',msg:'<span class="highlight">ENTRADA</span> → El usuario escribe <span class="warn">print(2+3)</span> y presiona Enter.'},
+  {id:'s2',msg:'<span class="highlight">DECODIFICAR</span> → El procesador traduce la instrucción a código máquina binario: <span class="warn">01110000 01110010 01101001...</span>'},
+  {id:'s3',msg:'<span class="highlight">PROCESAR</span> → La ALU (Unidad Aritmético-Lógica) calcula: <span class="warn">2 + 3 = 5</span>. Operaciones en nanosegundos.'},
+  {id:'s4',msg:'<span class="highlight">MEMORIA</span> → El resultado <span class="warn">5</span> se almacena temporalmente en RAM (dirección <span class="warn">0x7FFE4A20</span>).'},
+  {id:'s5',msg:'<span class="highlight">SALIDA</span> → La pantalla muestra: <span class="warn">5</span> ✓ Ciclo completado en ~3 nanosegundos.'},
+];
+let procIdx=0,procRunning=false;
+function runProcess(){
+  if(procRunning)return;
+  procRunning=true;
+  procIdx=0;
+  document.querySelectorAll('.step-box').forEach(b=>b.classList.remove('lit'));
+  document.getElementById('proc-output').innerHTML='';
+  document.getElementById('runBtn').disabled=true;
+  runNextStep();
+}
+function runNextStep(){
+  if(procIdx>=procSteps.length){
+    procRunning=false;
+    document.getElementById('runBtn').disabled=false;
+    return;
+  }
+  const s=procSteps[procIdx];
+  document.getElementById(s.id).classList.add('lit');
+  const out=document.getElementById('proc-output');
+  out.innerHTML+=(procIdx>0?'<br>':'')+s.msg;
+  procIdx++;
+  setTimeout(runNextStep,1200);
+}
+
+// ===== FLOWCHART =====
+function runFlowchart(){
+  const n=parseInt(document.getElementById('fcInput').value);
+  const nodes=['fc0','fc1','fc2','fc3','fc4','fc5'];
+  nodes.forEach(id=>document.getElementById(id).classList.remove('active-node'));
+  const out=document.getElementById('fc-output');
+  out.innerHTML='<span class="highlight">// ejecutando...</span>';
+  let seq;
+  if(isNaN(n)){
+    out.innerHTML='<span class="err">// Error: ingresa un número válido</span>';return;
+  }
+  const isPar=(n%2===0);
+  seq=isPar?['fc0','fc1','fc2','fc4','fc5']:['fc0','fc1','fc2','fc3','fc5'];
+  let i=0;
+  function animate(){
+    if(i>0) document.getElementById(seq[i-1]).classList.remove('active-node');
+    if(i>=seq.length){
+      out.innerHTML=`<span class="highlight">// Resultado:</span><br>El número <span class="warn">${n}</span> es <span class="highlight">${isPar?'PAR ✓':'IMPAR ✓'}</span><br><span style="color:var(--muted)">// ${n} % 2 = ${n%2} → ${isPar?'0 (PAR)':'1 (IMPAR)'}</span>`;
+      return;
+    }
+    document.getElementById(seq[i]).classList.add('active-node');
+    i++; setTimeout(animate,600);
+  }
+  animate();
+}
+
+// ===== SORT =====
+let sortData=[], sorting=false;
+function initSort(){
+  sortData=[64,34,25,12,22,11,90,43,7,55];
+  renderBars();
+}
+function renderBars(comp=[], done=[]){
+  const cont=document.getElementById('sortBars');
+  const max=Math.max(...sortData);
+  cont.innerHTML=sortData.map((v,i)=>{
+    let cls='bar';
+    if(done.includes(i)) cls+=' sorted';
+    else if(comp.includes(i)) cls+=' comparing';
+    return `<div class="${cls}" style="height:${(v/max*100)}%"><span class="bar-label">${v}</span></div>`;
+  }).join('');
+}
+async function startSort(){
+  if(sorting)return;
+  sorting=true;
+  document.getElementById('sortBtn').disabled=true;
+  const n=sortData.length;
+  const done=[];
+  for(let i=0;i<n-1;i++){
+    for(let j=0;j<n-i-1;j++){
+      renderBars([j,j+1],[...done]);
+      document.getElementById('sort-status').textContent=`// comparando ${sortData[j]} y ${sortData[j+1]}`;
+      await sleep(350);
+      if(sortData[j]>sortData[j+1]){
+        [sortData[j],sortData[j+1]]=[sortData[j+1],sortData[j]];
+        renderBars([j,j+1],[...done]);
+        await sleep(200);
+      }
+    }
+    done.push(n-1-i);
+    renderBars([],[...done]);
+  }
+  done.push(0);
+  renderBars([],[...done]);
+  document.getElementById('sort-status').textContent='// ✓ ordenado correctamente';
+  sorting=false;
+  document.getElementById('sortBtn').disabled=false;
+}
+function resetSort(){
+  sorting=false;
+  document.getElementById('sortBtn').disabled=false;
+  document.getElementById('sort-status').textContent='// listo';
+  initSort();
+}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+initSort();
+
+// ===== QUIZ =====
+const questions=[
+  {q:'Una computadora necesita calcular la ruta más rápida entre 1000 ciudades. ¿Qué pilar usa primero para hacer el problema manejable?',
+   opts:['Reconocimiento de Patrones','Descomposición','Algoritmos','Abstracción'],
+   ans:1,
+   fb:'✓ Correcto! Primero se descompone: en lugar de ver "1000 ciudades", se trabaja con pares de ciudades adyacentes individualmente.'},
+  {q:'Un filtro de spam revisa que si un correo contiene "GANAR DINERO RÁPIDO" probablemente es spam. ¿Qué pilar aplica principalmente?',
+   opts:['Descomposición','Abstracción','Reconocimiento de Patrones','Algoritmos'],
+   ans:2,
+   fb:'✓ Correcto! El filtro detecta patrones recurrentes en miles de correos spam para identificar nuevos mensajes similares.'},
+  {q:'Google Maps representa una ciudad solo como nodos (intersecciones) y aristas (calles), ignorando edificios y personas. ¿Qué es esto?',
+   opts:['Un algoritmo de búsqueda','Descomposición del mapa','Reconocimiento de rutas','Abstracción de la ciudad'],
+   ans:3,
+   fb:'✓ Correcto! Se abstrae la ciudad a solo lo esencial para calcular rutas: los nodos y sus conexiones.'},
+  {q:'¿Cuál de estas características DEBE tener un algoritmo?',
+   opts:['Ser muy largo y detallado','Tener un fin definido y pasos sin ambigüedad','Usar inteligencia artificial','Funcionar solo en computadoras modernas'],
+   ans:1,
+   fb:'✓ Correcto! Un algoritmo debe ser finito (tener fin) y no ambiguo (cada paso perfectamente claro). No importa el tamaño ni la tecnología.'},
+];
+let qIdx=0, score=0, answered=false;
+
+function loadQ(){
+  const q=questions[qIdx];
+  document.getElementById('quiz-score').textContent=`Pregunta ${qIdx+1} de ${questions.length} · Puntos: ${score}`;
+  document.getElementById('quiz-q').textContent=q.q;
+  document.getElementById('quiz-fb').textContent='';
+  document.getElementById('next-q-btn').style.display='none';
+  answered=false;
+  const opts=document.getElementById('quiz-opts');
+  opts.innerHTML=q.opts.map((o,i)=>`<button class="quiz-opt" onclick="answerQ(${i})">${String.fromCharCode(65+i)}) ${o}</button>`).join('');
+}
+function answerQ(i){
+  if(answered)return;
+  answered=true;
+  const q=questions[qIdx];
+  const btns=document.querySelectorAll('.quiz-opt');
+  btns.forEach((b,idx)=>{
+    if(idx===q.ans) b.classList.add('correct');
+    else if(idx===i) b.classList.add('wrong');
+    b.disabled=true;
+  });
+  if(i===q.ans) score++;
+  document.getElementById('quiz-fb').textContent=i===q.ans?q.fb:'✗ Incorrecto. '+q.fb;
+  document.getElementById('next-q-btn').style.display=(qIdx<questions.length-1)?'block':'none';
+  if(qIdx===questions.length-1){
+    document.getElementById('quiz-score').textContent=`Quiz terminado · Puntuación final: ${score+( i===q.ans?0:0)}/${questions.length}`;
+  }
+}
+function nextQ(){
+  qIdx++;
+  if(qIdx<questions.length) loadQ();
+}
+loadQ();
+</script>
+</body>
+</html>
